@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>For Ruquaya</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Poppins:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      font-family: 'Tajawal', sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #080808;
+      color: #d4d4d4;
+      font-family: 'Tajawal', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: opacity 0.4s ease, transform 0.4s ease, visibility 0.4s ease;
+    }
+
+    .screen.hidden {
+      opacity: 0;
+      transform: translateY(14px) scale(0.98);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* ================= الشاشة 1: قفل الأرقام ================= */
+    .passcode-container {
+      width: 100%;
+      max-width: 360px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      direction: ltr;
+    }
+
+    .passcode-title {
+      font-family: 'Alex Brush', cursive;
+      font-size: 2.15rem;
+      font-weight: 400;
+      color: #e6e6e6;
+      line-height: 1.15;
+      margin-bottom: 6px;
+    }
+
+    .passcode-label {
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #dcdcdc;
+      margin-bottom: 14px;
+    }
+
+    .dots-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 18px;
+      transition: transform 0.35s ease;
+    }
+
+    .dots-row.shake {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .code-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1.5px solid #d8d8d8;
+      background-color: transparent;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .code-dot.filled {
+      background-color: #efefef;
+      border-color: #efefef;
+      transform: scale(1.08);
+    }
+
+    .dots-row.error .code-dot {
+      background-color: #e05252;
+      border-color: #e05252;
+    }
+
+    .dots-row.success .code-dot {
+      background-color: #4cc373;
+      border-color: #4cc373;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 56px);
+      gap: 12px 18px;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .key-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background-color: rgba(210, 210, 210, 0.22);
+      color: #f0f0f0;
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 400;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.16s ease, transform 0.12s ease;
+    }
+
+    .key-btn:active {
+      background-color: rgba(235, 235, 235, 0.45);
+      transform: scale(0.92);
+    }
+
+    .key-empty {
+      width: 56px;
+      height: 56px;
+      pointer-events: none;
+    }
+
+    .key-del {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: #d0d0d0;
+      font-family: 'Tajawal', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.12s ease;
+    }
+
+    .key-del:active {
+      transform: scale(0.9);
+      opacity: 0.7;
+    }
+
+    .passcode-status {
+      margin-top: 12px;
+      min-height: 20px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.25s ease, color 0.25s ease;
+    }
+
+    .passcode-status.show {
+      opacity: 1;
+    }
+
+    .passcode-status.error {
+      color: #ff6b6b;
+    }
+
+    .passcode-status.success {
+      color: #5ce088;
+    }
+
+    /* ================= الشاشة 2: بطاقة الأغنية ================= */
+    .player-page {
+      width: 100%;
+      max-width: 540px;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      text-align: center;
+    }
+
+    .header-title {
+      font-family: 'Alex Brush', cursive;
+      font-size: 2.6rem;
+      font-weight: 400;
+      color: #e6e6e6;
+      direction: ltr;
+      line-height: 1.1;
+    }
+
+    .player-widget {
+      width: 100%;
+      max-width: 480px;
+      background-color: #7c7979;
+      border-radius: 26px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.8);
+      direction: ltr;
+    }
+
+    .widget-cover {
+      width: 148px;
+      height: 148px;
+      flex-shrink: 0;
+      border-radius: 18px;
+      overflow: hidden;
+      background-color: #262626;
+    }
+
+    .widget-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .widget-right {
+      flex: 1;
+      height: 148px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 6px 4px 2px;
+      min-width: 0;
+    }
+
+    .time-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mini-track {
+      width: 100%;
+      height: 3px;
+      border-radius: 999px;
+      background-color: rgba(255, 255, 255, 0.35);
+      overflow: hidden;
+    }
+
+    .mini-fill {
+      width: 0%;
+      height: 100%;
+      background-color: #ffffff;
+      transition: width 0.25s linear;
+    }
+
+    .mini-times {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 400;
+      color: #f3f3f3;
+    }
+
+    .mini-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 6px;
+    }
+
+    .mini-btn {
+      background: none;
+      border: none;
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.14s ease;
+    }
+
+    .mini-btn:active {
+      transform: scale(0.9);
+    }
+
+    .mini-btn svg {
+      fill: #ffffff;
+    }
+
+    .mini-skip svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .mini-play svg {
+      width: 26px;
+      height: 26px;
+    }
+
+    .mini-vol-line {
+      width: 100%;
+      height: 3px;
+      border-radius: 999px;
+      background-color: rgba(255, 255, 255, 0.35);
+      position: relative;
+    }
+
+    .mini-vol-line::after {
+      content: "";
+      position: absolute;
+      left: 72%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: #ffffff;
+    }
+
+    .home-bar {
+      width: 96px;
+      height: 3px;
+      border-radius: 999px;
+      background-color: rgba(255, 255, 255, 0.7);
+      margin: 0 auto;
+    }
+
+    .status-note {
+      font-family: 'Tajawal', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 400;
+      color: #8f8f8f;
+      min-height: 20px;
+    }
+
+    /* ================= أزرار رمادية موحدة ================= */
+    .gray-btn {
+      padding: 10px 26px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background-color: rgba(210, 210, 210, 0.22);
+      color: #ededed;
+      font-family: 'Tajawal', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.18s ease, transform 0.22s ease, opacity 0.2s ease;
+    }
+
+    .gray-btn.en-btn {
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+    }
+
+    .gray-btn:hover {
+      background-color: rgba(225, 225, 225, 0.3);
+    }
+
+    .gray-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* ================= الشاشات القصصية ================= */
+    .story-page {
+      width: 100%;
+      max-width: 430px;
+      max-height: 100%;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      text-align: center;
+      overflow-y: auto;
+    }
+
+    .character-frame {
+      width: 100%;
+      max-width: 340px;
+      flex-shrink: 0;
+      border-radius: 24px;
+      overflow: hidden;
+      background-color: #161616;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.8);
+    }
+
+    .character-frame img {
+      width: 100%;
+      height: auto;
+      max-height: 42vh;
+      object-fit: contain;
+      display: block;
+    }
+
+    .dialogue-text {
+      font-family: 'Tajawal', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 500;
+      color: #e8e8e8;
+      line-height: 1.55;
+      min-height: 2.1rem;
+    }
+
+    .choices-area {
+      position: relative;
+      width: 100%;
+      min-height: 104px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .choices-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .dodge-hint {
+      font-family: 'Tajawal', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 400;
+      color: #9e9e9e;
+      min-height: 22px;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .dodge-hint.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .advice-text {
+      width: 100%;
+      max-width: 360px;
+      font-family: 'Tajawal', sans-serif;
+      font-size: 0.96rem;
+      font-weight: 500;
+      color: #dcdcdc;
+      line-height: 1.75;
+    }
+
+    @media (max-width: 440px) {
+      .widget-cover,
+      .widget-right {
+        width: 120px;
+        height: 120px;
+      }
+
+      .widget-cover {
+        flex-shrink: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ملف الاغنية الحقيقي (لازم يكون اسمه song.mp3 وبنفس المجلد) -->
+  <audio id="song" src="song.mp3" preload="auto" loop></audio>
+
+  <!-- الشاشة 1: قفل الأرقام -->
+  <div class="screen" id="lockScreen">
+    <main class="passcode-container">
+      <h1 class="passcode-title">Ruquaya, first put in the correct password !</h1>
+      <p class="passcode-label">Enter Passcode</p>
+
+      <div class="dots-row" id="dotsRow">
+        <span class="code-dot" data-dot="0"></span>
+        <span class="code-dot" data-dot="1"></span>
+        <span class="code-dot" data-dot="2"></span>
+        <span class="code-dot" data-dot="3"></span>
+      </div>
+
+      <div class="keypad" id="keypad">
+        <button class="key-btn" data-num="1">1</button>
+        <button class="key-btn" data-num="2">2</button>
+        <button class="key-btn" data-num="3">3</button>
+
+        <button class="key-btn" data-num="4">4</button>
+        <button class="key-btn" data-num="5">5</button>
+        <button class="key-btn" data-num="6">6</button>
+
+        <button class="key-btn" data-num="7">7</button>
+        <button class="key-btn" data-num="8">8</button>
+        <button class="key-btn" data-num="9">9</button>
+
+        <div class="key-empty"></div>
+        <button class="key-btn" data-num="0">0</button>
+        <button class="key-del" id="delBtn" aria-label="حذف">مسح</button>
+      </div>
+
+      <div class="passcode-status" id="passcodeStatus"></div>
+    </main>
+  </div>
+
+  <!-- الشاشة 2: مشغل الأغنية + زر Next -->
+  <div class="screen hidden" id="playerScreen">
+    <main class="player-page">
+      <h2 class="header-title">For Ruquaya</h2>
+
+      <section class="player-widget" aria-label="بطاقة الأغنية">
+        <div class="widget-cover">
+          <img src="cover.jpg" alt="I miss you" />
+        </div>
+
+        <div class="widget-right">
+          <div class="time-block">
+            <div class="mini-track">
+              <div class="mini-fill" id="miniFill"></div>
+            </div>
+            <div class="mini-times">
+              <span id="elapsedLabel">0:00</span>
+              <span id="durationLabel">0:00</span>
+            </div>
+          </div>
+
+          <div class="mini-controls">
+            <button class="mini-btn mini-skip" id="backNoteBtn" type="button" aria-label="رجوع">
+              <svg viewBox="0 0 24 24">
+                <path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z" />
+              </svg>
+            </button>
+
+            <button class="mini-btn mini-play" id="togglePlayBtn" type="button" aria-label="تشغيل أو إيقاف">
+              <svg id="playIcon" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              <svg id="pauseIcon" viewBox="0 0 24 24" style="display: none;">
+                <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+              </svg>
+            </button>
+
+            <button class="mini-btn mini-skip" id="nextNoteBtn" type="button" aria-label="تقديم">
+              <svg viewBox="0 0 24 24">
+                <path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="mini-vol-line"></div>
+          <div class="home-bar"></div>
+        </div>
+      </section>
+
+      <p class="status-note" id="playerNote">اضغط زر التشغيل لسماع الاغنية</p>
+
+      <button class="gray-btn en-btn" id="toHiScreenBtn" type="button">Next</button>
+    </main>
+  </div>
+
+  <!-- الشاشة 3: هلو رقيه -->
+  <div class="screen hidden" id="hiScreen">
+    <main class="story-page">
+      <div class="character-frame">
+        <img src="hatake1.jpg" alt="هاتاشي" />
+      </div>
+
+      <p class="dialogue-text" id="hiTypedText"></p>
+
+      <button class="gray-btn" id="helloReplyBtn" type="button">هلـو</button>
+    </main>
+  </div>
+
+  <!-- الشاشة 4: شلونج بويه -->
+  <div class="screen hidden" id="howAreYouScreen">
+    <main class="story-page">
+      <div class="character-frame">
+        <img src="hatake2.jpg" alt="هاتاشي" />
+      </div>
+
+      <p class="dialogue-text" id="howTypedText"></p>
+
+      <div class="choices-area" id="choicesArea">
+        <div class="choices-row">
+          <button class="gray-btn" id="fineBtn" type="button">زينـه</button>
+          <button class="gray-btn" id="tiredBtn" type="button">تعبانه</button>
+        </div>
+        <p class="dodge-hint" id="dodgeHint">لا تجذبي ادري بيج تعبانـه</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- الشاشة 5: بعد اختيار تعبانه -->
+  <div class="screen hidden" id="tiredScreen">
+    <main class="story-page">
+      <div class="character-frame">
+        <img src="hatake3.jpg" alt="هاتاشي" />
+      </div>
+
+      <p class="dialogue-text" id="tiredTypedText"></p>
+
+      <div class="choices-area" id="tiredChoicesArea">
+        <div class="choices-row">
+          <button class="gray-btn" id="maritjBtn" type="button">مريتـج</button>
+          <button class="gray-btn" id="ismAllahBtn" type="button">اسم الله عليج</button>
+        </div>
+        <p class="dodge-hint" id="maritjHint">اششش كلـت بنيتي !!!</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- الشاشة 6: رسالة الامتحانات -->
+  <div class="screen hidden" id="examAdviceScreen">
+    <main class="story-page">
+      <div class="character-frame">
+        <img src="hatake4.jpg" alt="هاتاشي" />
+      </div>
+
+      <p class="advice-text">
+        ادري بيج تعبانه علمـود الامتحانات بس على كيفچ ويا روحچ حبيبتي لا تهلكين نفسچ هيچ؛ الإعفاء مو أهم من صحتج ولا من راحتج، والدماغ من يتعب زيادة يقفل بعد ما يستوعب لهيج اقري بهدوء وركزي بس على المواد اللي تحتاجين ترفعين بيها السعي، واخذي استراحة كل شوية ونامي زين سوي اللي عليچ ولا تضغطين على أعصابچ، شتطلع النتيجة فأنتِ بطلة بعيني تمام بنيتـي؟ لا شني تمام مااحبها خوش بنيتـي؟
+      </p>
+
+      <button class="gray-btn" id="khoshMamiBtn" type="button">خوش مامـي</button>
+    </main>
+  </div>
+
+  <!-- الشاشة 7: بعد خوش مامي -->
+  <div class="screen hidden" id="kushScreen">
+    <main class="story-page">
+      <div class="character-frame">
+        <img src="hatake5.jpg" alt="هاتاشي" />
+      </div>
+
+      <p class="dialogue-text" id="kushTypedText"></p>
+
+      <button class="gray-btn" id="wantKissBtn" type="button">اريد ابوسـج بس انتِ متقبلين</button>
+    </main>
+  </div>
+
+  <!-- الشاشة 8: صورة + رد البوسة + زر خوش -->
+  <div class="screen hidden" id="kissScreen">
+    <main class="story-page">
+      <div class="character-frame">
+        <img src="hatake6.jpg" alt="هاتاشي" />
+      </div>
+
+      <p class="dialogue-text" id="kissTypedText"></p>
+
+      <button class="gray-btn" id="okKissBtn" type="button">خوش</button>
+    </main>
+  </div>
+
+  <!-- الشاشة 9: الصورة الأخيرة + زر Back -->
+  <div class="screen hidden" id="finalScreen">
+    <main class="story-page">
+      <div class="character-frame">
+        <img src="hatake7.jpg" alt="هاتاشي" />
+      </div>
+
+      <button class="gray-btn en-btn" id="backToStartBtn" type="button">Back</button>
+    </main>
+  </div>
+
+  <script>
+    /* ================= إدارة التنقل بين الشاشات ================= */
+    const screens = {
+      lock: document.getElementById("lockScreen"),
+      player: document.getElementById("playerScreen"),
+      hi: document.getElementById("hiScreen"),
+      how: document.getElementById("howAreYouScreen"),
+      tired: document.getElementById("tiredScreen"),
+      advice: document.getElementById("examAdviceScreen"),
+      kush: document.getElementById("kushScreen"),
+      kiss: document.getElementById("kissScreen"),
+      final: document.getElementById("finalScreen")
+    };
+
+    const hiTypedText = document.getElementById("hiTypedText");
+    const howTypedText = document.getElementById("howTypedText");
+    const tiredTypedText = document.getElementById("tiredTypedText");
+    const kushTypedText = document.getElementById("kushTypedText");
+    const kissTypedText = document.getElementById("kissTypedText");
+
+    const HI_PHRASE = "هلـو رقـيه";
+    const HOW_PHRASE = "شلونج بويـه ؟";
+    const TIRED_PHRASE = "يمـهه سـوده عليـه بنيـتي تعبانه";
+    const KUSH_PHRASE = "يمـههه كششش كششش وخريي هـا شكو خير شنو هل حركـات ؟";
+    const KISS_PHRASE = "احمم يعنـي لأنج تعبانـه مارح ارفض لج طلـب بس ها دربالج تتمادين بوسه وحده سطحيـه خفيفه وبس !";
+
+    let typeTimer = null;
+
+    function runFastTypewriter(element, text, speedMs = 45) {
+      clearInterval(typeTimer);
+      element.textContent = "";
+      let index = 0;
+
+      typeTimer = setInterval(() => {
+        element.textContent += text.charAt(index);
+        index++;
+        if (index >= text.length) {
+          clearInterval(typeTimer);
+          typeTimer = null;
+        }
+      }, speedMs);
+    }
+
+    function showScreen(targetKey) {
+      clearInterval(typeTimer);
+      Object.values(screens).forEach((sc) => sc.classList.add("hidden"));
+      if (screens[targetKey]) {
+        screens[targetKey].classList.remove("hidden");
+      }
+
+      if (targetKey === "hi") {
+        runFastTypewriter(hiTypedText, HI_PHRASE, 45);
+      } else if (targetKey === "how") {
+        runFastTypewriter(howTypedText, HOW_PHRASE, 45);
+      } else if (targetKey === "tired") {
+        runFastTypewriter(tiredTypedText, TIRED_PHRASE, 45);
+      } else if (targetKey === "kush") {
+        runFastTypewriter(kushTypedText, KUSH_PHRASE, 45);
+      } else if (targetKey === "kiss") {
+        runFastTypewriter(kissTypedText, KISS_PHRASE, 45);
+      }
+    }
+
+    /* ================= الشاشة 1: قفل الرمز ================= */
+    const CORRECT_CODE = "2802";
+    const CODE_LENGTH = CORRECT_CODE.length;
+
+    let enteredDigits = [];
+    let isChecking = false;
+    let isUnlocked = false;
+
+    const dots = document.querySelectorAll(".code-dot");
+    const dotsRow = document.getElementById("dotsRow");
+    const keyBtns = document.querySelectorAll(".key-btn[data-num]");
+    const delBtn = document.getElementById("delBtn");
+    const passcodeStatus = document.getElementById("passcodeStatus");
+
+    function renderDots() {
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle("filled", idx < enteredDigits.length);
+      });
+    }
+
+    function clearFeedback() {
+      dotsRow.classList.remove("error", "success", "shake");
+      passcodeStatus.classList.remove("show", "error", "success");
+    }
+
+    function checkPasscode() {
+      isChecking = true;
+      const attempt = enteredDigits.join("");
+
+      if (attempt === CORRECT_CODE) {
+        isUnlocked = true;
+        dotsRow.classList.add("success");
+        passcodeStatus.textContent = "Unlocked";
+        passcodeStatus.classList.add("show", "success");
+
+        setTimeout(() => {
+          showScreen("player");
+        }, 650);
+      } else {
+        dotsRow.classList.add("error", "shake");
+        passcodeStatus.textContent = "Try Again";
+        passcodeStatus.classList.add("show", "error");
+
+        setTimeout(() => {
+          enteredDigits = [];
+          renderDots();
+          clearFeedback();
+          isChecking = false;
+        }, 750);
+      }
+    }
+
+    keyBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (isChecking || isUnlocked) return;
+        if (enteredDigits.length >= CODE_LENGTH) return;
+
+        clearFeedback();
+        enteredDigits.push(btn.dataset.num);
+        renderDots();
+
+        if (enteredDigits.length === CODE_LENGTH) {
+          checkPasscode();
+        }
+      });
+    });
+
+    delBtn.addEventListener("click", () => {
+      if (isChecking || isUnlocked) return;
+      clearFeedback();
+      enteredDigits.pop();
+      renderDots();
+    });
+
+    /* ================= الشاشة 2: مشغل الاغنية (mp3 حقيقي) ================= */
+    const song = document.getElementById("song");
+    const togglePlayBtn = document.getElementById("togglePlayBtn");
+    const backNoteBtn = document.getElementById("backNoteBtn");
+    const nextNoteBtn = document.getElementById("nextNoteBtn");
+    const playIcon = document.getElementById("playIcon");
+    const pauseIcon = document.getElementById("pauseIcon");
+    const miniFill = document.getElementById("miniFill");
+    const elapsedLabel = document.getElementById("elapsedLabel");
+    const durationLabel = document.getElementById("durationLabel");
+    const playerNote = document.getElementById("playerNote");
+    const toHiScreenBtn = document.getElementById("toHiScreenBtn");
+
+    function formatClock(totalSec) {
+      const m = Math.floor(totalSec / 60);
+      const s = Math.floor(totalSec % 60);
+      return `${m}:${s < 10 ? "0" : ""}${s}`;
+    }
+
+    function syncProgressUI() {
+      const dur = song.duration;
+      if (!dur || isNaN(dur)) return;
+      elapsedLabel.textContent = formatClock(song.currentTime);
+      miniFill.style.width = `${(song.currentTime / dur) * 100}%`;
+    }
+
+    function setPlayingUI(playing) {
+      playIcon.style.display = playing ? "none" : "block";
+      pauseIcon.style.display = playing ? "block" : "none";
+    }
+
+    /* مدة الاغنية الحقيقية تنكتب تلقائي */
+    song.addEventListener("loadedmetadata", () => {
+      durationLabel.textContent = formatClock(song.duration);
+    });
+
+    song.addEventListener("timeupdate", syncProgressUI);
+
+    /* اذا ملف الاغنية مو موجود او ما اشتغل */
+    song.addEventListener("error", () => {
+      setPlayingUI(false);
+      playerNote.textContent = "ملف الاغنية song.mp3 مو موجود بنفس المجلد";
+    });
+
+    togglePlayBtn.addEventListener("click", () => {
+      if (song.paused) {
+        song.play().then(() => {
+          setPlayingUI(true);
+          playerNote.textContent = "الاغنية تشتغل هسه...";
+        }).catch(() => {
+          setPlayingUI(false);
+          playerNote.textContent = "ما اشتغلت الاغنية، تأكدي من ملف song.mp3";
+        });
+      } else {
+        song.pause();
+        setPlayingUI(false);
+        playerNote.textContent = "تم الإيقاف مؤقتاً";
+      }
+    });
+
+    backNoteBtn.addEventListener("click", () => {
+      song.currentTime = Math.max(0, song.currentTime - 5);
+      syncProgressUI();
+    });
+
+    nextNoteBtn.addEventListener("click", () => {
+      if (!song.duration || isNaN(song.duration)) return;
+      song.currentTime = Math.min(song.duration - 0.1, song.currentTime + 5);
+      syncProgressUI();
+    });
+
+    toHiScreenBtn.addEventListener("click", () => {
+      showScreen("hi");
+    });
+
+    /* ================= الشاشات القصصية ================= */
+    const helloReplyBtn = document.getElementById("helloReplyBtn");
+    const fineBtn = document.getElementById("fineBtn");
+    const tiredBtn = document.getElementById("tiredBtn");
+    const dodgeHint = document.getElementById("dodgeHint");
+
+    const maritjBtn = document.getElementById("maritjBtn");
+    const ismAllahBtn = document.getElementById("ismAllahBtn");
+    const maritjHint = document.getElementById("maritjHint");
+
+    const khoshMamiBtn = document.getElementById("khoshMamiBtn");
+    const wantKissBtn = document.getElementById("wantKissBtn");
+    const okKissBtn = document.getElementById("okKissBtn");
+    const backToStartBtn = document.getElementById("backToStartBtn");
+
+    let fineDodgeCount = 0;
+    let maritjDodgeCount = 0;
+
+    const dodgeOffsets = [
+      { x: -48, y: -14 },
+      { x: 42, y: -18 },
+      { x: -34, y: 12 },
+      { x: 52, y: -8 }
+    ];
+
+    helloReplyBtn.addEventListener("click", () => {
+      showScreen("how");
+    });
+
+    function evadeFineButton(e) {
+      e.preventDefault();
+      const move = dodgeOffsets[fineDodgeCount % dodgeOffsets.length];
+      fineDodgeCount++;
+
+      fineBtn.style.transform = `translate(${move.x}px, ${move.y}px)`;
+      dodgeHint.classList.add("show");
+    }
+
+    fineBtn.addEventListener("pointerdown", evadeFineButton);
+    fineBtn.addEventListener("click", evadeFineButton);
+
+    tiredBtn.addEventListener("click", () => {
+      fineBtn.style.transform = "translate(0px, 0px)";
+      dodgeHint.classList.remove("show");
+      fineDodgeCount = 0;
+      showScreen("tired");
+    });
+
+    function evadeMaritjButton(e) {
+      e.preventDefault();
+      const move = dodgeOffsets[maritjDodgeCount % dodgeOffsets.length];
+      maritjDodgeCount++;
+
+      maritjBtn.style.transform = `translate(${move.x}px, ${move.y}px)`;
+      maritjHint.classList.add("show");
+    }
+
+    maritjBtn.addEventListener("pointerdown", evadeMaritjButton);
+    maritjBtn.addEventListener("click", evadeMaritjButton);
+
+    ismAllahBtn.addEventListener("click", () => {
+      maritjBtn.style.transform = "translate(0px, 0px)";
+      maritjHint.classList.remove("show");
+      maritjDodgeCount = 0;
+      showScreen("advice");
+    });
+
+    khoshMamiBtn.addEventListener("click", () => {
+      showScreen("kush");
+    });
+
+    wantKissBtn.addEventListener("click", () => {
+      showScreen("kiss");
+    });
+
+    okKissBtn.addEventListener("click", () => {
+      showScreen("final");
+    });
+
+    /* زر Back يرجعك للبداية (قفل الأرقام) */
+    backToStartBtn.addEventListener("click", () => {
+      location.reload();
+    });
+  </script>
+</body>
+</html>
